@@ -11,7 +11,7 @@ from pyresample.geometry import create_area_def
 from satpy import Scene
 
 
-SEVIRI_CHANNELS = ["VIS006", "VIS008", "IR_016"]
+SEVIRI_CHANNELS = ["VIS006", "VIS008", "IR_016", "IR_108", "IR_120"]
 
 ClmResult = Tuple[bool, float, Optional[np.ndarray]]
 

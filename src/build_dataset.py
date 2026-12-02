@@ -3,6 +3,7 @@ import yaml
 import eumdac
 import shutil
 import argparse
+import socket
 
 from datetime import datetime, timedelta
 from typing import Dict, List, Any
@@ -14,6 +15,8 @@ from src.ingestion import EumetsatZarrPipeline
 
 # Load values in the .env
 load_dotenv()
+
+socket.setdefaulttimeout(300)
 
 BASE_DATA_DIR = os.getenv("DATA_DIR", "data")
 
@@ -160,6 +163,8 @@ def run_pipeline(datastore: eumdac.DataStore, config_path: str = "config/config.
         rois=all_rois, shape=shape, min_cloud_cover=min_cloud_cover, temp_dir=temp_dir
     )
 
+    clm_products = {}
+
     for year in years:
         for season in seasons:
             start_s = f"{year}-{season['start_md']}"
@@ -170,7 +175,6 @@ def run_pipeline(datastore: eumdac.DataStore, config_path: str = "config/config.
             dt_end = datetime.fromisoformat(f"{end_s}T23:59:59")
 
             # Full-disk product so all rois are contained in one product
-            clm_products = {}
             try:
                 for prod in clm_collection.search(dtstart=dt_start, dtend=dt_end):
                     dt = prod.sensing_start
